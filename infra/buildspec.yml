@@ -1,0 +1,32 @@
+version: 0.2
+env:
+  variables:
+    AWS_ACCOUNT_ID: "<AWS_ACCOUNT_ID>"
+    AWS_DEFAULT_REGION: "eu-west-1 "
+    REPOSITORY_FRONTEND: "auto-blog-frontend"
+    REPOSITORY_BACKEND: "auto-blog-backend"
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to ECR
+      - aws --version
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - REPO_URI_FE=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$REPOSITORY_FRONTEND
+      - REPO_URI_BE=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$REPOSITORY_BACKEND
+  build:
+    commands:
+      - echo Build backend image
+      - docker build -t $REPOSITORY_BACKEND ./backend
+      - docker tag $REPOSITORY_BACKEND:latest $REPO_URI_BE:latest
+      - echo Build frontend image...
+      - docker build -t $REPOSITORY_FRONTEND ./frontend
+      - docker tag $REPOSITORY_FRONTend:latest $REPO_URI_FE:latest
+  post_build:
+    commands:
+      - echo Pushing backend image
+      - docker push $REPO_URI_BE:latest
+      - echo Pushing frontend image
+      - docker push $REPO_URI_FE:latest
+artifacts:
+  files:
+    - '**/*'

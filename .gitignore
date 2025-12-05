@@ -1,0 +1,20 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Backend
+backend/node_modules/
+backend/dist/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Docker
+pgdata/
+*.log
+
+# Environment Files
+.env
+*.env
